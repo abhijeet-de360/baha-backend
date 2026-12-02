@@ -1,22 +1,17 @@
 import { SubCategory, ISubCategory } from "./subCategory.model";
 import { slugify } from "../utils/helper";
 import { Category } from "../Category/category.model";
+import { deletefromBunny, uploadToBunny } from "../utils/bunnyUploader";
 
 // Create sub category service function
 export const createSubCategoryService = async (
-  data: Partial<ISubCategory>
+  data: Partial<ISubCategory>,
+  file?: Express.Multer.File,
 ) => {
-  const { name, slug, category } = data;
+  const { name, slug, category, priority } = data;
 
   // auto generated slug from name if not provided
   const resolvedSlug = slug || slugify(name!);
-
-  // Check if sub category with this slug already exists
-  // const slugExists = await SubCategory.exists({ slug: resolvedSlug });
-
-  // if (slugExists) {
-  //   throw new Error("Slug already exists");
-  // }
 
   // Check if category is valid
   const categoryExists = await Category.findById(category);
@@ -24,10 +19,28 @@ export const createSubCategoryService = async (
     throw new Error("Category not found");
   }
 
+  let imageUrl = "";
+  let imageFileId = "";
+
+  if (file) {
+    const uploadResponse = await uploadToBunny(
+      file.path,
+      file.originalname,
+      "subcategories",
+    );
+    if (!uploadResponse) {
+      throw new Error("SubCategory image upload failed");
+    }
+    imageUrl = uploadResponse.url;
+    imageFileId = uploadResponse.fileName;
+  }
+
   const subCategory = new SubCategory({
     name,
     slug: resolvedSlug,
     category,
+    priority: priority ?? 0,
+    ...(imageUrl ? { image: imageUrl, imageFileId } : {}),
   });
 
   const subCategoryResult = await (await subCategory.save()).populate("category", "name");
@@ -39,13 +52,30 @@ export const createSubCategoryService = async (
 export const updateSubCategoryService = async (
   id: string,
   data: Partial<ISubCategory>,
+  file?: Express.Multer.File,
 ) => {
   const subCategory = await SubCategory.findById(id);
   if (!subCategory) {
     throw new Error("Sub category not found");
   }
 
-  const { name, slug, category, status } = data;
+  const { name, slug, category, status, priority } = data;
+
+  if (file) {
+    const uploadResponse = await uploadToBunny(
+      file.path,
+      file.originalname,
+      "subcategories",
+    );
+    if (!uploadResponse) {
+      throw new Error("SubCategory image upload failed");
+    }
+    if (subCategory.imageFileId) {
+      await deletefromBunny(subCategory.imageFileId, "subcategories").catch(() => {});
+    }
+    subCategory.image = uploadResponse.url;
+    subCategory.imageFileId = uploadResponse.fileName;
+  }
 
   const resolvedSlug = slug || slugify(name || subCategory.name);
 
@@ -67,6 +97,7 @@ export const updateSubCategoryService = async (
   subCategory.slug = resolvedSlug;
   subCategory.category = category || subCategory.category;
   subCategory.status = status || subCategory.status;
+  if (priority !== undefined) subCategory.priority = priority;
 
   const subCategoryResult = await (await subCategory.save()).populate("category", "name");
 

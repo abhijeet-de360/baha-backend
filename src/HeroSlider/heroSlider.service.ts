@@ -5,6 +5,7 @@ import { HeroSlider, IHeroSlider } from "./heroSlider.model";
 export const createHeroSliderService = async (
   data: Partial<IHeroSlider>,
   file: Express.Multer.File,
+  mobileFile?: Express.Multer.File,
 ) => {
   const {
     title,
@@ -13,8 +14,6 @@ export const createHeroSliderService = async (
     buttonLink,
     status,
     order,
-    startDate,
-    endDate,
   } = data;
 
   // Bunny CDN file upload
@@ -24,17 +23,34 @@ export const createHeroSliderService = async (
     throw new Error("Hero slider image upload failed");
   }
 
+  let mobileImageUrl = "";
+  let mobileImageFileId = "";
+
+  if (mobileFile) {
+    const mobileUpload = await uploadToBunny(
+      mobileFile.path,
+      mobileFile.filename,
+      "hero",
+    );
+    if (!mobileUpload) {
+      throw new Error("Hero slider mobile image upload failed");
+    }
+    mobileImageUrl = mobileUpload.url;
+    mobileImageFileId = mobileUpload.fileName;
+  }
+
   const heroSlider = new HeroSlider({
     title,
     subTitle,
     image: uploadResponse.url,
     imageFileId: uploadResponse.fileName,
+    ...(mobileImageUrl
+      ? { mobileImage: mobileImageUrl, mobileImageFileId }
+      : {}),
     buttonLabel,
     buttonLink,
     status: status || "active",
     order: order || 0,
-    startDate,
-    endDate,
   });
 
   await heroSlider.save();
@@ -47,6 +63,7 @@ export const updateHeroSliderService = async (
   id: string,
   data: Partial<IHeroSlider>,
   file?: Express.Multer.File,
+  mobileFile?: Express.Multer.File,
 ) => {
   const existHeroSlider = await HeroSlider.findById(id);
 
@@ -75,6 +92,25 @@ export const updateHeroSliderService = async (
     // Update the image URL and file ID
     data.image = uploadResponse.url;
     data.imageFileId = uploadResponse.fileName;
+  }
+
+  if (mobileFile) {
+    const mobileUpload = await uploadToBunny(
+      mobileFile.path,
+      mobileFile.filename,
+      "hero",
+    );
+
+    if (!mobileUpload) {
+      throw new Error("Hero slider mobile image upload failed");
+    }
+
+    if (existHeroSlider.mobileImageFileId) {
+      await deletefromBunny(existHeroSlider.mobileImageFileId, "hero");
+    }
+
+    data.mobileImage = mobileUpload.url;
+    data.mobileImageFileId = mobileUpload.fileName;
   }
 
   // Update other fields

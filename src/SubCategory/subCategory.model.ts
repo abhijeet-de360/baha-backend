@@ -3,8 +3,11 @@ import mongoose, { Document, Schema, Types } from "mongoose";
 export interface ISubCategory extends Document {
   slug: string;
   name: string;
+  priority?: number;
   status: "active" | "inactive" | "deleted";
   category: Types.ObjectId;
+  image?: string;
+  imageFileId?: string;
 }
 
 const SubCategorySchema = new Schema<ISubCategory>(
@@ -16,6 +19,10 @@ const SubCategorySchema = new Schema<ISubCategory>(
       type: String,
       required: true,
     },
+    priority: {
+      type: Number,
+      default: 0,
+    },
     status: {
       type: String,
       enum: ["active", "inactive", "deleted"],
@@ -25,6 +32,12 @@ const SubCategorySchema = new Schema<ISubCategory>(
       type: Schema.Types.ObjectId,
       ref: "Category",
       required: true,
+    },
+    image: {
+      type: String,
+    },
+    imageFileId: {
+      type: String,
     },
   },
   {

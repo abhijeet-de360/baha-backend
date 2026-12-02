@@ -28,7 +28,11 @@ export const createHeroSliderController = async (
       return res.status(400).json({ message: "Title is required" });
     }
 
-    const file = req.file;
+    const files = req.files as
+      | { [fieldname: string]: Express.Multer.File[] }
+      | undefined;
+    const file = files?.image?.[0];
+    const mobileFile = files?.mobileImage?.[0];
 
     if (!file) {
       return res.status(400).json({ message: "Image is required" });
@@ -42,10 +46,9 @@ export const createHeroSliderController = async (
         buttonLink,
         status,
         order,
-        startDate,
-        endDate,
       },
       file,
+      mobileFile,
     );
 
     return res.status(201).json(result);
@@ -96,7 +99,11 @@ export const updateHeroSliderController = async (
       endDate,
     } = req.body;
 
-    const file = req.file;
+    const files = req.files as
+      | { [fieldname: string]: Express.Multer.File[] }
+      | undefined;
+    const file = files?.image?.[0];
+    const mobileFile = files?.mobileImage?.[0];
 
     const result = await updateHeroSliderService(
       id,
@@ -108,10 +115,9 @@ export const updateHeroSliderController = async (
         buttonLink,
         status,
         order,
-        startDate,
-        endDate,
       },
       file,
+      mobileFile,
     );
 
     return res.status(200).json(result);

@@ -16,14 +16,20 @@ heroSliderRouter.get("/list", getAllHeroSlidersController);
 heroSliderRouter.post(
   "/create",
   isAdmin,
-  upload.single("image"),
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "mobileImage", maxCount: 1 },
+  ]),
   createHeroSliderController,
 );
 
 heroSliderRouter.patch(
   "/update/:id",
   isAdmin,
-  upload.single("image"),
+  upload.fields([
+    { name: "image", maxCount: 1 },
+    { name: "mobileImage", maxCount: 1 },
+  ]),
   updateHeroSliderController,
 );
 

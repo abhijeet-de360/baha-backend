@@ -5,12 +5,12 @@ export interface IHeroSlider extends Document {
   subTitle?: string;
   image: string;
   imageFileId: string;
+  mobileImage?: string;
+  mobileImageFileId?: string;
   buttonLabel?: string;
   buttonLink?: string;
   status: "active" | "inactive" | "deleted";
   order: number;
-  startDate?: Date;
-  endDate?: Date;
 }
 
 const HeroSliderSchema = new Schema<IHeroSlider>(
@@ -29,6 +29,12 @@ const HeroSliderSchema = new Schema<IHeroSlider>(
     imageFileId: {
       type: String,
     },
+    mobileImage: {
+      type: String,
+    },
+    mobileImageFileId: {
+      type: String,
+    },
     buttonLabel: {
       type: String,
     },
@@ -43,12 +49,6 @@ const HeroSliderSchema = new Schema<IHeroSlider>(
     order: {
       type: Number,
       default: 0,
-    },
-    startDate: {
-      type: Date,
-    },
-    endDate: {
-      type: Date,
     },
   },
   {

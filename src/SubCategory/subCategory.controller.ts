@@ -12,7 +12,8 @@ export const createSubCategoryController = async (
   res: Response,
 ) => {
   try {
-    const { name, slug, category } = req.body;
+    const { name, slug, category, priority } = req.body;
+    const file = req.file;
 
     if (!name || !category) {
       return res.status(400).json({
@@ -25,7 +26,9 @@ export const createSubCategoryController = async (
         name,
         slug,
         category,
-      }
+        priority: priority !== undefined ? Number(priority) : 0,
+      },
+      file,
     );
 
     return res.status(201).json(result);
@@ -43,7 +46,8 @@ export const updateSubCategoryController = async (
 ) => {
   try {
     const id = String(req.params.id);
-    const { name, slug, category, status } = req.body;
+    const { name, slug, category, status, priority } = req.body;
+    const file = req.file;
 
     const result = await updateSubCategoryService(
       id,
@@ -51,8 +55,10 @@ export const updateSubCategoryController = async (
         name,
         slug,
         category,
-        status
-      }
+        status,
+        ...(priority !== undefined ? { priority: Number(priority) } : {}),
+      },
+      file,
     );
 
     return res.status(200).json(result);
