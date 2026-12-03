@@ -1,4 +1,9 @@
 import { Blog, IBlog } from "./blog.model";
+
+export const getUserBlogsService = async () => {
+  const blogs = await Blog.find({}).sort({ createdAt: -1 });
+  return { blogs, total: blogs.length };
+};
 import { deletefromBunny, uploadToBunny } from "../utils/bunnyUploader";
 import { slugify } from "../utils/helper";
 

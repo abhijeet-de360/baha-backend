@@ -3,9 +3,24 @@ import {
   createHeroSliderService,
   deleteHeroSliderService,
   getAllHeroSlidersService,
+  getUserHeroSlidersService,
   getHeroSliderByIdService,
   updateHeroSliderService,
 } from "./heroSlider.service";
+
+export const getUserHeroSlidersController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const result = await getUserHeroSlidersService();
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ message: error.message || "Failed to fetch user hero sliders" });
+  }
+};
 
 // Create hero slider controller function
 export const createHeroSliderController = async (

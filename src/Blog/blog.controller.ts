@@ -3,10 +3,22 @@ import {
   createBlogService,
   deleteBlogService,
   getAllBlogsService,
+  getUserBlogsService,
   getBlogByIdService,
   getBlogBySlugService,
   updateBlogService,
 } from "./blog.service";
+
+export const getUserBlogsController = async (req: Request, res: Response) => {
+  try {
+    const result = await getUserBlogsService();
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ message: error.message || "Failed to fetch user blogs" });
+  }
+};
 
 // Create blog controller function
 export const createBlogController = async (req: Request, res: Response) => {

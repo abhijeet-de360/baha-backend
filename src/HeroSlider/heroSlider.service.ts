@@ -1,6 +1,11 @@
 import { deletefromBunny, uploadToBunny } from "../utils/bunnyUploader";
 import { HeroSlider, IHeroSlider } from "./heroSlider.model";
 
+export const getUserHeroSlidersService = async () => {
+  const sliders = await HeroSlider.find({ status: "active" }).sort({ order: 1 });
+  return { sliders, total: sliders.length };
+};
+
 // Create hero slider service function
 export const createHeroSliderService = async (
   data: Partial<IHeroSlider>,

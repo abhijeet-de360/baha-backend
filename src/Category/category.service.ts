@@ -1,6 +1,22 @@
 import { Category, ICategory } from "./category.model";
+import { SubCategory } from "../SubCategory/subCategory.model";
 import { deletefromBunny, uploadToBunny } from "../utils/bunnyUploader";
 import { slugify } from "../utils/helper";
+
+// Get all active categories with their active subcategories for user storefront
+export const getUserCategoriesService = async () => {
+  const [categories, subCategories] = await Promise.all([
+    Category.find({ status: "active" }).sort({ priority: 1 }).lean(),
+    SubCategory.find({ status: "active" }).sort({ priority: 1 }).lean(),
+  ]);
+
+  const combined = [
+    ...categories.map((cat) => ({ ...cat, type: "category" as const })),
+    ...subCategories.map((sub) => ({ ...sub, type: "subCategory" as const })),
+  ].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+
+  return { categories: combined, total: combined.length };
+};
 
 // Create Category service function
 export const createCategoryService = async (

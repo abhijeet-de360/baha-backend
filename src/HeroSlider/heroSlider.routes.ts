@@ -3,6 +3,7 @@ import {
   createHeroSliderController,
   deleteHeroSliderController,
   getAllHeroSlidersController,
+  getUserHeroSlidersController,
   getHeroSliderByIdController,
   updateHeroSliderController,
 } from "./heroSlider.controller";
@@ -12,6 +13,7 @@ import { upload } from "../utils/multer";
 const heroSliderRouter = Router();
 
 heroSliderRouter.get("/list", getAllHeroSlidersController);
+heroSliderRouter.get("/user/list", getUserHeroSlidersController);
 
 heroSliderRouter.post(
   "/create",

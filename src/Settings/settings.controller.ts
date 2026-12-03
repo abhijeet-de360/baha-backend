@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   getAllSettingsService,
+  getUserSettingsService,
   updateContactInfoService,
   updatePaymentInfoService,
   updatePrivacyPolicyService,
@@ -10,6 +11,21 @@ import {
   updateTermsAndConditionsService,
   updateSettingsService,
 } from "./settings.service";
+
+// Get user settings controller function
+export const getUserSettingsController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const result = await getUserSettingsService();
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ message: error.message || "Failed to fetch user settings" });
+  }
+};
 
 // Update contact info controller function
 export const updateContactInfoController = async (

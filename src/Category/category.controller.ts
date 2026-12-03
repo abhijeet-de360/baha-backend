@@ -3,8 +3,24 @@ import {
   createCategoryService,
   deleteCategoryService,
   getAllCategoriesService,
+  getUserCategoriesService,
   updateCategoryService,
 } from "./category.service";
+
+// Get all categories with subcategories for user storefront
+export const getUserCategoriesController = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const result = await getUserCategoriesService();
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res
+      .status(500)
+      .json({ message: error.message || "Failed to fetch user categories" });
+  }
+};
 
 // Create Category controller function
 export const createCategoryController = async (req: Request, res: Response) => {

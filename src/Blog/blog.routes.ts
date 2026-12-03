@@ -3,6 +3,7 @@ import {
   createBlogController,
   deleteBlogController,
   getAllBlogsController,
+  getUserBlogsController,
   getBlogByIdController,
   getBlogBySlugController,
   updateBlogController,
@@ -13,6 +14,7 @@ import { upload } from "../utils/multer";
 const blogRouter = Router();
 
 blogRouter.get("/list", getAllBlogsController);
+blogRouter.get("/user/list", getUserBlogsController);
 blogRouter.get("/slug/:slug", getBlogBySlugController);
 blogRouter.get("/:id", getBlogByIdController);
 

@@ -2,6 +2,11 @@ import { Setting, IContactInfo, ISocialLinks, IPaymentInfo, ISettings } from "./
 
 
 // Add Settings Service Functions here
+// Get user settings service function
+export const getUserSettingsService = async () => {
+  return await Setting.findOne({});
+};
+
 // Add and Update settings contact info service function
 export const updateContactInfoService = async (
   data: Partial<IContactInfo>
