@@ -4,6 +4,7 @@ import {
   deleteProductController,
   getAllProductController,
   getProductByIdController,
+  getProductBySlugController,
   updateProductController,
 } from "./product.controller";
 import { isAdmin } from "../middleware/isAdmin";
@@ -13,6 +14,7 @@ const productRouter = Router();
 
 productRouter.get("/list", getAllProductController);
 productRouter.post("/create", isAdmin, upload.any(), createProductController);
+productRouter.get("/user/slug/:slug", getProductBySlugController);
 productRouter.get("/:id", getProductByIdController);
 productRouter.patch("/update/:id", isAdmin, upload.any(), updateProductController);
 productRouter.delete("/delete/:id", isAdmin, deleteProductController);

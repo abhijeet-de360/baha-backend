@@ -12,6 +12,9 @@ import subCategoryRouter from '../SubCategory/subCategory.routes';
 import sizeChartRouter from '../SizeChart/sizeChart.routes';
 import productRouter from '../Product/product.routes';
 import blogRouter from '../Blog/blog.routes';
+import newsletterRouter from '../Newsletter/newsletter.routes';
+import contactUsRouter from '../ContactUs/contactUs.routes';
+import homePageBuilderRouter from '../HomePageBuilder/homePageBuilder.routes';
 
 const routes = Router();
 
@@ -53,5 +56,14 @@ routes.use("/product", productRouter);
 
 // Blog routes
 routes.use("/blog", blogRouter);
+
+// Newsletter routes
+routes.use("/newsletter", newsletterRouter);
+
+// ContactUs routes
+routes.use("/contactUs", contactUsRouter);
+
+// HomePageBuilder routes
+routes.use("/homePageBuilder", homePageBuilderRouter);
 
 export default routes;

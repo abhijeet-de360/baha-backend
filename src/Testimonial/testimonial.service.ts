@@ -6,7 +6,7 @@ export const createTestimonialService = async (
   data: Partial<ITestimonial>,
   file?: Express.Multer.File,
 ) => {
-  const { customerName, customerRole, rating, status, review } = data;
+  const { customerName, customerRole, rating, review } = data;
 
   let uploadResponse;
 
@@ -26,7 +26,6 @@ export const createTestimonialService = async (
     customerName,
     customerRole,
     rating: rating || 5,
-    status: status || "active",
     review,
     image: uploadResponse?.url || "",
     imageFileId: uploadResponse?.fileName || "",
@@ -81,9 +80,7 @@ export const updateTestimonialService = async (
 
 // Get all testimonials service function
 export const getAllTestimonialsService = async () => {
-  const query: Record<string, any> = {
-    status: { $ne: "deleted" },
-  };
+  const query: Record<string, any> = {};
 
   const result = await Testimonial.find(query)
     .sort({ createdAt: -1 })
@@ -98,11 +95,7 @@ export const getAllTestimonialsService = async () => {
 
 // Delete testimonial service function
 export const deleteTestimonialService = async (id: string) => {
-  const deletedTestimonial = await Testimonial.findByIdAndUpdate(
-    id,
-    { status: "deleted" },
-    { new: true },
-  );
+  const deletedTestimonial = await Testimonial.findByIdAndDelete(id);
 
   if (!deletedTestimonial) {
     throw new Error("Testimonial not found");

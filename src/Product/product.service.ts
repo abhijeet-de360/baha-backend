@@ -340,3 +340,18 @@ export const deleteProductService = async (id: string) => {
   }
   return product;
 };
+
+export const getProductBySlugService = async (slug: string) => {
+  const product = await Product.findOne({ slug, isDeleted: { $ne: true } })
+    .populate("category", "name slug")
+    .populate("subCategory", "name slug")
+    .populate("variants.color", "name hexCode")
+    .populate("variants.options.size", "name")
+    .lean();
+
+  if (!product) {
+    throw new Error("Product not found");
+  }
+
+  return product;
+};

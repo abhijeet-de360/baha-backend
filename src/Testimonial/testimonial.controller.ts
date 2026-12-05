@@ -12,7 +12,7 @@ export const createTestimonialController = async (
   res: Response,
 ) => {
   try {
-    const { customerName, customerRole, rating, status, review } = req.body;
+    const { customerName, customerRole, rating, review } = req.body;
 
     if (!customerName || !review) {
       return res
@@ -27,7 +27,6 @@ export const createTestimonialController = async (
         customerName,
         customerRole,
         rating,
-        status,
         review,
       },
       file,
@@ -48,7 +47,7 @@ export const updateTestimonialController = async (
 ) => {
   try {
     const id = String(req.params.id);
-    const { customerName, customerRole, rating, status, review } = req.body;
+    const { customerName, customerRole, rating, review } = req.body;
 
     const file = req.file;
 
@@ -58,7 +57,6 @@ export const updateTestimonialController = async (
         customerName,
         customerRole,
         rating,
-        status,
         review,
       },
       file,

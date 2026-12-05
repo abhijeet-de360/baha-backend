@@ -4,7 +4,6 @@ export interface ITestimonial extends Document {
   customerName: string;
   customerRole?: string;
   rating: number;
-  status: "active" | "inactive" | "deleted";
   image?: string;
   imageFileId?: string;
   review: string;
@@ -26,12 +25,6 @@ const TestimonialSchema = new Schema<ITestimonial>(
       min: 1,
       max: 5,
       default: 5,
-    },
-    status: {
-      type: String,
-      enum: ["active", "inactive", "deleted"],
-      default: "active",
-      required: true,
     },
     image: {
       type: String,

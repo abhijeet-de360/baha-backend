@@ -5,6 +5,7 @@ import {
   getAllProductService,
   getProductByIdService,
   updateProductService,
+  getProductBySlugService,
 } from "./product.service";
 
 // Create Product controller
@@ -95,5 +96,21 @@ export const deleteProductController = async (req: Request, res: Response) => {
     return res
       .status(500)
       .json({ message: error.message || "Failed to delete product" });
+  }
+};
+
+export const getProductBySlugController = async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params;
+    const product = await getProductBySlugService(slug as string);
+    return res.status(200).json({
+      success: true,
+      data: product,
+    });
+  } catch (error: any) {
+    return res.status(error?.message === "Product not found" ? 404 : 500).json({
+      success: false,
+      message: error?.message || "Failed to fetch product",
+    });
   }
 };
