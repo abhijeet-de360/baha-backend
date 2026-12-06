@@ -6,6 +6,7 @@ import {
   getProductByIdService,
   updateProductService,
   getProductBySlugService,
+  getUserProductListService,
 } from "./product.service";
 
 // Create Product controller
@@ -111,6 +112,49 @@ export const getProductBySlugController = async (req: Request, res: Response) =>
     return res.status(error?.message === "Product not found" ? 404 : 500).json({
       success: false,
       message: error?.message || "Failed to fetch product",
+    });
+  }
+};
+
+export const getUserProductsController = async (_req: Request, res: Response) => {
+  try {
+    const products = await getUserProductsService();
+    return res.status(200).json({
+      success: true,
+      data: products,
+      total: products.length,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to fetch products",
+    });
+  }
+};
+
+export const getUserProductListController = async (req: Request, res: Response) => {
+  try {
+    const { category, subCategory, size, color, sort, keyword, limit, offset } =
+      req.query as Record<string, string>;
+    const result = await getUserProductListService({
+      category,
+      subCategory,
+      size,
+      color,
+      sort,
+      keyword,
+      limit: limit ? Number(limit) : undefined,
+      offset: offset ? Number(offset) : undefined,
+    });
+    return res.status(200).json({
+      success: true,
+      data: result.products,
+      total: result.total,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to fetch products",
     });
   }
 };

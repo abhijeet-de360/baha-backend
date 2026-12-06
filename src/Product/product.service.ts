@@ -347,6 +347,7 @@ export const getProductBySlugService = async (slug: string) => {
     .populate("subCategory", "name slug")
     .populate("variants.color", "name hexCode")
     .populate("variants.options.size", "name")
+    .populate("relatedProducts", "name slug variants category subCategory")
     .lean();
 
   if (!product) {
@@ -354,4 +355,104 @@ export const getProductBySlugService = async (slug: string) => {
   }
 
   return product;
+};
+
+export const getUserProductsService = async () => {
+  const products = await Product.find({ status: "active", isDeleted: { $ne: true } })
+    .populate("category", "name slug")
+    .populate("subCategory", "name slug")
+    .populate("variants.color", "name hexCode")
+    .populate("variants.options.size", "name")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return products;
+};
+
+export const getUserProductListService = async (query: {
+  category?: string;
+  subCategory?: string;
+  size?: string;
+  color?: string;
+  sort?: string;
+  keyword?: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  const filter: any = { status: "active", isDeleted: { $ne: true } };
+
+  if (query.keyword) {
+    filter.name = { $regex: query.keyword, $options: "i" };
+  }
+
+  const limit = Number(query.limit) || 50;
+  const offset = Number(query.offset) || 0;
+
+  let products = await Product.find(filter)
+    .populate("category", "name slug")
+    .populate("subCategory", "name slug")
+    .populate("variants.color", "name hexCode")
+    .populate("variants.options.size", "name")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  if (query.category) {
+    const catVal = query.category.toLowerCase();
+    products = products.filter((p: any) =>
+      (p.category || []).some(
+        (c: any) =>
+          c?.slug?.toLowerCase() === catVal || c?.name?.toLowerCase() === catVal
+      )
+    );
+  }
+
+  if (query.subCategory) {
+    const subVal = query.subCategory.toLowerCase();
+    products = products.filter((p: any) =>
+      (p.subCategory || []).some(
+        (s: any) =>
+          s?.slug?.toLowerCase() === subVal || s?.name?.toLowerCase() === subVal
+      )
+    );
+  }
+
+  if (query.size) {
+    const sizeVal = query.size.toLowerCase();
+    products = products.filter((p: any) =>
+      (p.variants || []).some((v: any) =>
+        (v.options || []).some(
+          (o: any) => o?.size?.name?.toLowerCase() === sizeVal
+        )
+      )
+    );
+  }
+
+  if (query.color) {
+    const colorVal = query.color.toLowerCase();
+    products = products.filter((p: any) =>
+      (p.variants || []).some(
+        (v: any) => v?.color?.name?.toLowerCase() === colorVal
+      )
+    );
+  }
+
+  const getPrice = (p: any) => {
+    const opt = p?.variants?.[0]?.options?.[0];
+    return Number(opt?.discountPrice ?? opt?.price ?? 0);
+  };
+
+  if (query.sort === "price-low") {
+    products.sort((a: any, b: any) => getPrice(a) - getPrice(b));
+  } else if (query.sort === "price-high") {
+    products.sort((a: any, b: any) => getPrice(b) - getPrice(a));
+  } else if (query.sort === "rating") {
+    products.sort(
+      (a: any, b: any) => Number(b?.averageRating ?? 0) - Number(a?.averageRating ?? 0)
+    );
+  }
+
+  const total = products.length;
+  const paginated = products.slice(offset, offset + limit);
+
+  return { products: paginated, total };
 };
