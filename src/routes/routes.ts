@@ -15,6 +15,9 @@ import blogRouter from '../Blog/blog.routes';
 import newsletterRouter from '../Newsletter/newsletter.routes';
 import contactUsRouter from '../ContactUs/contactUs.routes';
 import homePageBuilderRouter from '../HomePageBuilder/homePageBuilder.routes';
+import reelRouter from '../Reel/reel.routes';
+import userRouter from '../User/user.routes';
+import kidsProfileRouter from '../KidsProfile/kidsProfile.routes';
 
 const routes = Router();
 
@@ -65,5 +68,14 @@ routes.use("/contactUs", contactUsRouter);
 
 // HomePageBuilder routes
 routes.use("/homePageBuilder", homePageBuilderRouter);
+
+// Reel routes
+routes.use("/reel", reelRouter);
+
+// User routes
+routes.use("/user", userRouter);
+
+// KidsProfile routes
+routes.use("/kidsProfile", kidsProfileRouter);
 
 export default routes;
