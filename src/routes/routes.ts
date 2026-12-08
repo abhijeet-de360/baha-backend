@@ -18,6 +18,7 @@ import homePageBuilderRouter from '../HomePageBuilder/homePageBuilder.routes';
 import reelRouter from '../Reel/reel.routes';
 import userRouter from '../User/user.routes';
 import kidsProfileRouter from '../KidsProfile/kidsProfile.routes';
+import cartRouter from '../Cart/cart.routes';
 
 const routes = Router();
 
@@ -77,5 +78,8 @@ routes.use("/user", userRouter);
 
 // KidsProfile routes
 routes.use("/kidsProfile", kidsProfileRouter);
+
+// Cart routes
+routes.use("/cart", cartRouter);
 
 export default routes;

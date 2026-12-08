@@ -68,7 +68,7 @@ export const updateReelService = async (
     );
     if (thumbUpload) {
       if (existing.thumbnailFileId) {
-        await deletefromBunny(existing.thumbnailFileId).catch(() => {});
+        await deletefromBunny(existing.thumbnailFileId, "reels/thumbnails").catch(() => {});
       }
       updateData.thumbnail = thumbUpload.url;
       updateData.thumbnailFileId = thumbUpload.fileName;
@@ -83,7 +83,7 @@ export const updateReelService = async (
     );
     if (videoUpload) {
       if (existing.videoFileId) {
-        await deletefromBunny(existing.videoFileId).catch(() => {});
+        await deletefromBunny(existing.videoFileId, "reels/videos").catch(() => {});
       }
       updateData.video = videoUpload.url;
       updateData.videoFileId = videoUpload.fileName;
@@ -104,10 +104,10 @@ export const deleteReelService = async (id: string) => {
     throw new Error("Reel not found");
   }
   if (reel.thumbnailFileId) {
-    await deletefromBunny(reel.thumbnailFileId).catch(() => {});
+    await deletefromBunny(reel.thumbnailFileId, "reels/thumbnails").catch(() => {});
   }
   if (reel.videoFileId) {
-    await deletefromBunny(reel.videoFileId).catch(() => {});
+    await deletefromBunny(reel.videoFileId, "reels/videos").catch(() => {});
   }
   return reel;
 };

@@ -118,11 +118,11 @@ export const getProductBySlugController = async (req: Request, res: Response) =>
 
 export const getUserProductsController = async (_req: Request, res: Response) => {
   try {
-    const products = await getUserProductsService();
+    const products = await getUserProductListService({});
     return res.status(200).json({
       success: true,
-      data: products,
-      total: products.length,
+      data: products.products,
+      total: products.total,
     });
   } catch (error: any) {
     return res.status(500).json({
