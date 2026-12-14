@@ -3,6 +3,7 @@ import { UserRequest } from "../middleware/userId";
 import {
   createKidProfileService,
   getKidProfilesService,
+  updateKidProfileService,
   deleteKidProfileService,
 } from "./kidsProfile.service";
 
@@ -52,6 +53,32 @@ export const getKidProfilesController = async (
     return res.status(500).json({
       success: false,
       message: error?.message || "Failed to fetch kids profiles",
+    });
+  }
+};
+
+export const updateKidProfileController = async (
+  req: UserRequest,
+  res: Response
+) => {
+  try {
+    const { id } = req.params;
+    const { name, relation, age, size, gender } = req.body;
+    const kid = await updateKidProfileService(
+      req.userId as string,
+      id as string,
+      { name, relation, age, size, gender },
+      req.file
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Kid profile updated successfully",
+      data: kid,
+    });
+  } catch (error: any) {
+    return res.status(400).json({
+      success: false,
+      message: error?.message || "Failed to update kid profile",
     });
   }
 };

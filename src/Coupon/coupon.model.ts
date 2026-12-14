@@ -2,16 +2,17 @@ import mongoose, { Document, Schema } from "mongoose";
 
 export interface ICoupon extends Document {
   code: string;
-  type: "percentage" | "flat";
+  discountType: "percentage" | "fixed" | "free-shipping";
   discountValue: number;
-  minOrderValue: number;
-  maxDiscount?: number;
-  usageLimit: number;
-  timesUsed: number;
-  validFrom: Date;
-  validTill: Date;
-  status: "active" | "expired" | "disabled" | "deleted";
-  description: string;
+  minOrderSpend: number;
+  maxCapDiscount?: number;
+  totalUsageLimit?: number;
+  limitPerCustomer: number;
+  customerType: "all" | "new" | "old";
+  startDate: Date;
+  endDate: Date;
+  status: "active" | "inactive" | "deleted";
+  description?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -25,9 +26,9 @@ const CouponSchema = new Schema<ICoupon>(
       trim: true,
       uppercase: true,
     },
-    type: {
+    discountType: {
       type: String,
-      enum: ["percentage", "flat"],
+      enum: ["percentage", "fixed", "free-shipping"],
       required: true,
       default: "percentage",
     },
@@ -37,37 +38,43 @@ const CouponSchema = new Schema<ICoupon>(
       default: 0,
       min: 0,
     },
-    minOrderValue: {
+    minOrderSpend: {
       type: Number,
       default: 0,
       min: 0,
     },
-    maxDiscount: {
+    maxCapDiscount: {
       type: Number,
       default: 0,
       min: 0,
     },
-    usageLimit: {
+    totalUsageLimit: {
       type: Number,
       default: 0,
       min: 0,
     },
-    timesUsed: {
+    limitPerCustomer: {
       type: Number,
-      default: 0,
-      min: 0,
+      default: 1,
+      min: 1,
     },
-    validFrom: {
+    customerType: {
+      type: String,
+      enum: ["all", "new", "old"],
+      default: "all",
+    },
+    startDate: {
       type: Date,
+      required: true,
       default: Date.now,
     },
-    validTill: {
+    endDate: {
       type: Date,
       required: true,
     },
     status: {
       type: String,
-      enum: ["active", "expired", "disabled", "deleted"],
+      enum: ["active", "inactive", "deleted"],
       default: "active",
     },
     description: {
@@ -80,9 +87,9 @@ const CouponSchema = new Schema<ICoupon>(
 );
 
 CouponSchema.pre("save", function () {
-  if (this.status !== "deleted" && this.status !== "disabled") {
-    if (new Date(this.validTill) < new Date()) {
-      this.status = "expired";
+  if (this.status !== "deleted" && this.status !== "inactive") {
+    if (this.endDate && new Date(this.endDate) < new Date()) {
+      this.status = "inactive";
     }
   }
 });

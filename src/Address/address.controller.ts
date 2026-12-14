@@ -105,7 +105,7 @@ export const getUserAddressesController = async (
   res: Response,
 ) => {
   try {
-    const userId = String(req.params.userId);
+    const userId = req.userId || (req.params.userId ? String(req.params.userId) : "");
 
     if (!userId) {
       return res.status(400).json({ message: "User ID is required" });

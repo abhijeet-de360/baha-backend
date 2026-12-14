@@ -19,6 +19,8 @@ import reelRouter from '../Reel/reel.routes';
 import userRouter from '../User/user.routes';
 import kidsProfileRouter from '../KidsProfile/kidsProfile.routes';
 import cartRouter from '../Cart/cart.routes';
+import addressRouter from '../Address/address.routes';
+import wishlistRouter from '../Wishlist/wishlist.routes';
 
 const routes = Router();
 
@@ -81,5 +83,11 @@ routes.use("/kidsProfile", kidsProfileRouter);
 
 // Cart routes
 routes.use("/cart", cartRouter);
+
+// Address routes
+routes.use("/address", addressRouter);
+
+// Wishlist routes
+routes.use("/wishlist", wishlistRouter);
 
 export default routes;

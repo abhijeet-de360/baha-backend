@@ -10,6 +10,7 @@ export const createCouponService = async (data: Partial<ICoupon>) => {
     maxCapDiscount,
     totalUsageLimit,
     limitPerCustomer,
+    customerType,
     startDate,
     endDate,
     status,

@@ -1,40 +1,11 @@
 import mongoose, { Document, Schema, Types } from "mongoose";
 
-// ─── Sub-document: Wishlist Item ──────────────────────────────────────────────
-export interface IWishlistItem {
-  product: Types.ObjectId; // ref: Product
-  variantId?: Types.ObjectId;
-  addedAt: Date;
-}
-
-const WishlistItemSchema = new Schema<IWishlistItem>(
-  {
-    product: {
-      type: Schema.Types.ObjectId,
-      ref: "Product",
-      required: true,
-    },
-    variantId: {
-      type: Schema.Types.ObjectId,
-    },
-    addedAt: {
-      type: Date,
-      default: Date.now,
-    },
-  },
-  { _id: true },
-);
-
-// ─── Main Interface ───────────────────────────────────────────────────────────
 export interface IWishlist extends Document {
-  user: Types.ObjectId; // ref: User
-  items: IWishlistItem[];
-  createdAt: Date;
-  updatedAt: Date;
+  user: Types.ObjectId;
+  products: Types.ObjectId[];
 }
 
-// ─── Main Schema ──────────────────────────────────────────────────────────────
-const WishlistSchema = new Schema<IWishlist>(
+const wishlistSchema = new Schema<IWishlist>(
   {
     user: {
       type: Schema.Types.ObjectId,
@@ -43,16 +14,18 @@ const WishlistSchema = new Schema<IWishlist>(
       unique: true,
       index: true,
     },
-    items: {
-      type: [WishlistItemSchema],
-      default: [],
-    },
+    products: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Product",
+      },
+    ],
   },
   {
     timestamps: true,
-  },
+  }
 );
 
-// ─── Model ────────────────────────────────────────────────────────────────────
-export const Wishlist = mongoose.model<IWishlist>("Wishlist", WishlistSchema);
-export default Wishlist;
+const WishlistModel = mongoose.model<IWishlist>("Wishlist", wishlistSchema);
+
+export default WishlistModel;

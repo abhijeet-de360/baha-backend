@@ -48,6 +48,53 @@ export const getKidProfilesService = async (userId: string) => {
   return kids;
 };
 
+export const updateKidProfileService = async (
+  userId: string,
+  kidId: string,
+  data: {
+    name?: string;
+    relation?: string;
+    age?: string;
+    size?: string;
+    gender?: "Girl" | "Boy";
+  },
+  file?: Express.Multer.File
+) => {
+  const existing = await KidsProfileModel.findOne({ _id: kidId, user: userId });
+  if (!existing) {
+    throw new Error("Kid profile not found");
+  }
+
+  const updates: Record<string, any> = {};
+  if (data.name !== undefined) updates.name = data.name;
+  if (data.relation !== undefined) updates.relation = data.relation;
+  if (data.age !== undefined) updates.age = data.age;
+  if (data.size !== undefined) updates.size = data.size;
+  if (data.gender !== undefined) updates.gender = data.gender;
+
+  if (file) {
+    const uploaded = await uploadToBunny(
+      file.path,
+      file.filename,
+      "kids-profiles"
+    );
+    if (uploaded) {
+      if (existing.avatarFileId) {
+        await deletefromBunny(existing.avatarFileId, "kids-profiles").catch(() => {});
+      }
+      updates.avatar = uploaded.url;
+      updates.avatarFileId = uploaded.fileName;
+    }
+  }
+
+  const updated = await KidsProfileModel.findOneAndUpdate(
+    { _id: kidId, user: userId },
+    updates,
+    { new: true }
+  );
+  return updated;
+};
+
 export const deleteKidProfileService = async (
   userId: string,
   kidId: string
