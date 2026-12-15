@@ -6,7 +6,7 @@ export interface IKidsProfile extends Document {
   relation: string;
   age: string;
   size: string;
-  gender: "Girl" | "Boy";
+  gender: "girl" | "boy";
   avatar: string;
   avatarFileId: string;
 }
@@ -40,8 +40,8 @@ const kidsProfileSchema = new Schema<IKidsProfile>(
     },
     gender: {
       type: String,
-      enum: ["Girl", "Boy"],
-      default: "Girl",
+      enum: ["girl", "boy"],
+      default: "girl",
     },
     avatar: {
       type: String,

@@ -7,7 +7,52 @@ import {
   updateProfileService,
   sendOtpService,
   verifyOtpService,
+  getAllUsersAdminService,
+  getUserDetailsByIdAdminService,
 } from "./user.service";
+
+export const getAllUsersAdminController = async (
+  req: UserRequest,
+  res: Response
+) => {
+  try {
+    const { keyword, sort, limit, offset } = req.query;
+    const data = await getAllUsersAdminService({
+      keyword: keyword ? String(keyword) : "",
+      sort: sort ? String(sort) : "highest_spent",
+      limit: limit ? Number(limit) : 10,
+      offset: offset ? Number(offset) : 0,
+    });
+    return res.status(200).json({
+      success: true,
+      data: data.result,
+      total: data.total,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to fetch users",
+    });
+  }
+};
+
+export const getUserDetailsByIdAdminController = async (
+  req: UserRequest,
+  res: Response
+) => {
+  try {
+    const data = await getUserDetailsByIdAdminService(String(req.params.id));
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (error: any) {
+    return res.status(404).json({
+      success: false,
+      message: error?.message || "Failed to fetch user details",
+    });
+  }
+};
 
 export const registerUserController = async (req: Request, res: Response) => {
   try {

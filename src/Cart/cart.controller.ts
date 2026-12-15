@@ -6,7 +6,26 @@ import {
   removeFromCartService,
   incrementCartItemService,
   decrementCartItemService,
+  getAllAbandonedCartsService,
 } from "./cart.service";
+
+export const getAllAbandonedCartsController = async (
+  req: UserRequest,
+  res: Response
+) => {
+  try {
+    const carts = await getAllAbandonedCartsService();
+    return res.status(200).json({
+      success: true,
+      data: carts,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Failed to fetch abandoned carts",
+    });
+  }
+};
 
 export const getCartController = async (req: UserRequest, res: Response) => {
   try {

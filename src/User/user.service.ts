@@ -1,10 +1,70 @@
 import bcrypt from "bcryptjs";
 import NodeCache from "node-cache";
 import User from "./user.model";
+import { Address } from "../Address/address.model";
+import KidsProfileModel from "../KidsProfile/kidsProfile.model";
+import { Order } from "../Order/order.model";
 
 const otpCache = new NodeCache({ stdTTL: 300 });
 import { generateJWTToken } from "../utils/jwtToken";
 import { uploadToBunny, deletefromBunny } from "../utils/bunnyUploader";
+
+export const getAllUsersAdminService = async (params?: {
+  keyword?: string;
+  sort?: string;
+  limit?: number;
+  offset?: number;
+}) => {
+  const keyword = (params?.keyword || "").trim();
+  const sort = params?.sort || "highest_spent";
+  const limit = Math.max(1, Number(params?.limit) || 10);
+  const offset = Math.max(0, Number(params?.offset) || 0);
+
+  const filter: Record<string, any> = { status: { $ne: "deleted" } };
+  if (keyword) {
+    const regex = new RegExp(keyword, "i");
+    filter.$or = [
+      { name: regex },
+      { email: regex },
+      { phone: regex },
+      { userId: regex },
+    ];
+  }
+
+  const sortMap: Record<string, Record<string, 1 | -1>> = {
+    highest_spent: { totalSpent: -1, createdAt: -1 },
+    most_orders: { totalOrders: -1, createdAt: -1 },
+    newest: { createdAt: -1 },
+    oldest: { createdAt: 1 },
+    name_asc: { name: 1 },
+  };
+  const sortObj = sortMap[sort] || { totalSpent: -1, createdAt: -1 };
+
+  const [result, total] = await Promise.all([
+    User.find(filter).sort(sortObj).skip(offset).limit(limit).lean(),
+    User.countDocuments(filter),
+  ]);
+
+  return { result, total };
+};
+
+export const getUserDetailsByIdAdminService = async (id: string) => {
+  const user = await User.findById(id).lean();
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const [addresses, kids, orders] = await Promise.all([
+    Address.find({ user: id, status: { $ne: "deleted" } }).lean(),
+    KidsProfileModel.find({ user: id }).sort({ createdAt: -1 }).lean(),
+    Order.find({ user: id })
+      .populate("items.product", "name slug variants")
+      .sort({ createdAt: -1 })
+      .lean(),
+  ]);
+
+  return { user, addresses, kids, orders };
+};
 
 export const registerUserService = async (data: {
   name: string;

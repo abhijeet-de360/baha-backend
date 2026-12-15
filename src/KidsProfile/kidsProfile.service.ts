@@ -8,7 +8,7 @@ export const createKidProfileService = async (
     relation?: string;
     age: string;
     size?: string;
-    gender?: "Girl" | "Boy";
+    gender?: "girl" | "boy";
   },
   file?: Express.Multer.File
 ) => {
@@ -33,7 +33,7 @@ export const createKidProfileService = async (
     relation: data.relation || "Daughter",
     age: data.age,
     size: data.size || "6-12M",
-    gender: data.gender || "Girl",
+    gender: data.gender || "girl",
     avatar,
     avatarFileId,
   });
@@ -56,7 +56,7 @@ export const updateKidProfileService = async (
     relation?: string;
     age?: string;
     size?: string;
-    gender?: "Girl" | "Boy";
+    gender?: "girl" | "boy";
   },
   file?: Express.Multer.File
 ) => {

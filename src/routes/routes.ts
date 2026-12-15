@@ -21,6 +21,7 @@ import kidsProfileRouter from '../KidsProfile/kidsProfile.routes';
 import cartRouter from '../Cart/cart.routes';
 import addressRouter from '../Address/address.routes';
 import wishlistRouter from '../Wishlist/wishlist.routes';
+import orderRouter from '../Order/order.routes';
 
 const routes = Router();
 
@@ -89,5 +90,8 @@ routes.use("/address", addressRouter);
 
 // Wishlist routes
 routes.use("/wishlist", wishlistRouter);
+
+// Order routes
+routes.use("/order", orderRouter);
 
 export default routes;

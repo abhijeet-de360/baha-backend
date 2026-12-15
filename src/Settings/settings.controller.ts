@@ -82,6 +82,9 @@ export const updatePaymentInfoController = async (
       codDeliveryFee,
       freeCodDeliveryOn,
       maxFreeCodDeliveryOn,
+      partialCodEnabled,
+      partialCodType,
+      partialCodValue,
     } = req.body;
     const result = await updatePaymentInfoService({
       prepaidDeliveryFee,
@@ -89,6 +92,9 @@ export const updatePaymentInfoController = async (
       codDeliveryFee,
       freeCodDeliveryOn,
       maxFreeCodDeliveryOn,
+      partialCodEnabled,
+      partialCodType,
+      partialCodValue,
     });
     return res.status(201).json(result);
   } catch (error: any) {

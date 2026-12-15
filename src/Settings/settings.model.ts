@@ -60,6 +60,9 @@ export interface IPaymentInfo extends Document {
   codDeliveryFee: number;
   freeCodDeliveryOn: number;
   maxFreeCodDeliveryOn: number;
+  partialCodEnabled: boolean;
+  partialCodType: "percentage" | "flat";
+  partialCodValue: number;
 }
 
 const PaymentInfoSchema = new Schema<IPaymentInfo>(
@@ -81,6 +84,19 @@ const PaymentInfoSchema = new Schema<IPaymentInfo>(
       default: 0,
     },
     maxFreeCodDeliveryOn: {
+      type: Number,
+      default: 0,
+    },
+    partialCodEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    partialCodType: {
+      type: String,
+      enum: ["percentage", "flat"],
+      default: "percentage",
+    },
+    partialCodValue: {
       type: Number,
       default: 0,
     },

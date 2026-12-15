@@ -1,5 +1,16 @@
 import mongoose, { Document, Schema } from "mongoose";
 
+export interface IShippingAddress {
+  addressType?: "home" | "office" | "other";
+  name: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  state: string;
+  pinCode: string;
+}
+
 export interface IOrderItem {
   product: mongoose.Types.ObjectId;
   quantity: number;
@@ -11,16 +22,16 @@ export interface IOrder extends Document {
   customerName: string;
   customerEmail: string;
   customerPhone?: string;
-  shippingAddress: mongoose.Types.ObjectId;
+  shippingAddress: IShippingAddress;
   items: IOrderItem[];
   subtotal: number;
   deliveryFee: number;
   couponCode?: string;
   couponDiscount?: number;
   totalAmount: number;
-  paymentMethod: "UPI" | "Credit Card" | "Net Banking" | "Cash on Delivery" | "COD" | "Online" | "Card" | "Wallet";
-  paymentStatus: "Pending" | "Paid" | "Failed" | "Refunded";
-  orderStatus: "Processing" | "Confirmed" | "Shipped" | "Delivered" | "Cancelled" | "Returned";
+  paymentMethod: "upi" | "creditCard" | "netBanking" | "cashOnDelivery" | "cod" | "online" | "card" | "wallet";
+  paymentStatus: "pending" | "paid" | "failed" | "refunded";
+  orderStatus: "processing" | "confirmed" | "shipped" | "delivered" | "cancelled" | "returned";
   transactionId?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
@@ -66,9 +77,18 @@ const OrderSchema = new Schema<IOrder>(
       trim: true,
     },
     shippingAddress: {
-      type: Schema.Types.ObjectId,
-      ref: "Address",
-      required: true,
+      addressType: {
+        type: String,
+        enum: ["home", "office", "other"],
+        default: "home",
+      },
+      name: { type: String, required: true, trim: true },
+      phone: { type: String, required: true, trim: true },
+      addressLine1: { type: String, required: true, trim: true },
+      addressLine2: { type: String, default: "", trim: true },
+      city: { type: String, required: true, trim: true },
+      state: { type: String, required: true, trim: true },
+      pinCode: { type: String, required: true, trim: true },
     },
     items: [
       {
@@ -112,18 +132,18 @@ const OrderSchema = new Schema<IOrder>(
     },
     paymentMethod: {
       type: String,
-      enum: ["UPI", "Credit Card", "Net Banking", "Cash on Delivery", "COD", "Online", "Card", "Wallet"],
-      default: "Cash on Delivery",
+      enum: ["upi", "creditCard", "netBanking", "cashOnDelivery", "cod", "online", "card", "wallet"],
+      default: "cashOnDelivery",
     },
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed", "Refunded"],
-      default: "Pending",
+      enum: ["pending", "paid", "failed", "refunded"],
+      default: "pending",
     },
     orderStatus: {
       type: String,
-      enum: ["Processing", "Confirmed", "Shipped", "Delivered", "Cancelled", "Returned"],
-      default: "Processing",
+      enum: ["processing", "confirmed", "shipped", "delivered", "cancelled", "returned"],
+      default: "processing",
       index: true,
     },
     transactionId: {

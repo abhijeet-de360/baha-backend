@@ -21,9 +21,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Temporary 2s delay for testing loaders during development
-app.use((req, res, next) => {
-  setTimeout(next, 2000);
-});
+// app.use((req, res, next) => {
+//   setTimeout(next, 2000);
+// });
 
 // Routes
 app.use("/api/v1/", routes);

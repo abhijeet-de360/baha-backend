@@ -2,7 +2,7 @@ import mongoose, { Document, Schema } from "mongoose";
 
 export interface ICoupon extends Document {
   code: string;
-  discountType: "percentage" | "fixed" | "free-shipping";
+  discountType: "percentage" | "fixed" | "freeShipping";
   discountValue: number;
   minOrderSpend: number;
   maxCapDiscount?: number;
@@ -28,7 +28,7 @@ const CouponSchema = new Schema<ICoupon>(
     },
     discountType: {
       type: String,
-      enum: ["percentage", "fixed", "free-shipping"],
+      enum: ["percentage", "fixed", "freeShipping"],
       required: true,
       default: "percentage",
     },

@@ -22,6 +22,15 @@ const recalculateCart = (cart: any) => {
   );
 };
 
+export const getAllAbandonedCartsService = async () => {
+  const carts = await CartModel.find({ "items.0": { $exists: true } })
+    .populate("user", "name email phone image")
+    .populate("items.product", "name slug variants")
+    .sort({ updatedAt: -1 })
+    .lean();
+  return carts;
+};
+
 export const getCartService = async (userId: string) => {
   let cart = await CartModel.findOne({ user: userId })
     .populate("items.product", "name slug variants")
