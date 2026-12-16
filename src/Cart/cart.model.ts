@@ -2,7 +2,9 @@ import mongoose, { Document, Schema } from "mongoose";
 
 export interface ICartItem {
   product: mongoose.Types.ObjectId;
-  variant: string;
+  variant?: string;
+  variantId?: string;
+  optionId?: string;
   quantity: number;
   price: number;
   mrp?: number;
@@ -26,6 +28,8 @@ const CartItemSchema = new Schema<ICartItem>(
   {
     product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
     variant: { type: String },
+    variantId: { type: String },
+    optionId: { type: String },
     quantity: { type: Number, default: 1, min: 1 },
     price: { type: Number, default: 0 },
     mrp: { type: Number, default: 0 },

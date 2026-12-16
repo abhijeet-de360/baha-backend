@@ -277,10 +277,19 @@ export const updateProductService = async (
           defaultView: variant.defaultView,
 
           images: [
-            ...existingImages.map((image) => ({
-              imageUrl: image.imageUrl,
-              imageFileId: image.imageFileId,
-            })),
+            ...existingImages.map((image) => {
+              const matchedOld = existingVariant?.images?.find(
+                (oldImg: any) => oldImg.imageUrl === image.imageUrl,
+              );
+              return {
+                imageUrl: image.imageUrl,
+                imageFileId:
+                  image.imageFileId ||
+                  matchedOld?.imageFileId ||
+                  image.imageUrl?.split("/").pop() ||
+                  "",
+              };
+            }),
             ...uploadedImages,
           ],
 

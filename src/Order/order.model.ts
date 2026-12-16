@@ -102,6 +102,12 @@ const OrderSchema = new Schema<IOrder>(
           default: 1,
           min: 1,
         },
+        variantId: {
+          type: String,
+        },
+        optionId: {
+          type: String,
+        },
       },
     ],
     subtotal: {

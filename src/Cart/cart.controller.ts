@@ -41,7 +41,7 @@ export const getCartController = async (req: UserRequest, res: Response) => {
 
 export const addToCartController = async (req: UserRequest, res: Response) => {
   try {
-    const { productId, variant, quantity, price, mrp } = req.body;
+    const { productId, variant, variantId, optionId, quantity, price, mrp } = req.body;
     if (!productId) {
       return res
         .status(400)
@@ -50,6 +50,8 @@ export const addToCartController = async (req: UserRequest, res: Response) => {
     const cart = await addToCartService(req.userId as string, {
       productId,
       variant,
+      variantId,
+      optionId,
       quantity,
       price,
       mrp,

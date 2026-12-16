@@ -14,6 +14,7 @@
   "description": "",
   "dependencies": {
     "@types/cookie-parser": "^1.4.10",
+    "@types/pdfkit": "^0.17.7",
     "axios": "^1.20.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
@@ -25,6 +26,7 @@
     "multer": "^2.4.0",
     "node-cache": "^5.1.2",
     "nodemon": "^3.1.14",
+    "pdfkit": "^0.21.0",
     "razorpay": "^2.9.8"
   },
   "devDependencies": {

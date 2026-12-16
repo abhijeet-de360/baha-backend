@@ -25,19 +25,111 @@ const recalculateCart = (cart: any) => {
 export const getAllAbandonedCartsService = async () => {
   const carts = await CartModel.find({ "items.0": { $exists: true } })
     .populate("user", "name email phone image")
-    .populate("items.product", "name slug variants")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
     .sort({ updatedAt: -1 })
     .lean();
-  return carts;
+
+  return carts.map((cart: any) => ({
+    ...cart,
+    items: (cart.items || []).map((item: any) => {
+      const p = item?.product;
+      if (p && Array.isArray(p.variants) && p.variants.length > 0) {
+        const matchedVariant =
+          p.variants.find(
+            (v: any) => item.variantId && String(v._id) === String(item.variantId)
+          ) || p.variants[0];
+        const matchedOption =
+          matchedVariant && Array.isArray(matchedVariant.options)
+            ? matchedVariant.options.find(
+                (opt: any) =>
+                  item.optionId && String(opt._id) === String(item.optionId)
+              ) || matchedVariant.options[0]
+            : null;
+        return {
+          ...item,
+          product: {
+            ...p,
+            variants: matchedVariant
+              ? [
+                  {
+                    ...matchedVariant,
+                    options: matchedOption ? [matchedOption] : [],
+                  },
+                ]
+              : [],
+          },
+        };
+      }
+      return item;
+    }),
+  }));
 };
 
 export const getCartService = async (userId: string) => {
   let cart = await CartModel.findOne({ user: userId })
-    .populate("items.product", "name slug variants")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
     .lean();
 
   if (!cart) {
     cart = (await CartModel.create({ user: userId, items: [] })).toObject();
+  } else if (Array.isArray(cart.items)) {
+    cart.items = cart.items.map((item: any) => {
+      const p = item?.product;
+      if (p && Array.isArray(p.variants) && p.variants.length > 0) {
+        const matchedVariant =
+          p.variants.find(
+            (v: any) => item.variantId && String(v._id) === String(item.variantId)
+          ) ||
+          p.variants.find((v: any) =>
+            Array.isArray(v.options) &&
+            v.options.some(
+              (opt: any) =>
+                (item.optionId && String(opt._id) === String(item.optionId)) ||
+                (Number(opt.discountPrice ?? opt.price) === Number(item.price) &&
+                  Number(opt.price) === Number(item.mrp))
+            )
+          ) ||
+          p.variants[0];
+        const matchedOption =
+          matchedVariant && Array.isArray(matchedVariant.options)
+            ? matchedVariant.options.find(
+                (opt: any) =>
+                  (item.optionId && String(opt._id) === String(item.optionId)) ||
+                  (Number(opt.discountPrice ?? opt.price) === Number(item.price) &&
+                    Number(opt.price) === Number(item.mrp))
+              ) || matchedVariant.options[0]
+            : null;
+        return {
+          ...item,
+          product: {
+            ...p,
+            variants: matchedVariant
+              ? [
+                  {
+                    ...matchedVariant,
+                    options: matchedOption ? [matchedOption] : [],
+                  },
+                ]
+              : [],
+          },
+        };
+      }
+      return item;
+    });
   }
 
   return cart;
@@ -48,12 +140,14 @@ export const addToCartService = async (
   data: {
     productId: string;
     variant?: string;
+    variantId?: string;
+    optionId?: string;
     quantity?: number;
     price?: number;
     mrp?: number;
   }
 ) => {
-  const { productId, variant = "", quantity = 1, price = 0, mrp = 0 } = data;
+  const { productId, variant = "", variantId, optionId, quantity = 1, price = 0, mrp = 0 } = data;
   let cart = await CartModel.findOne({ user: userId });
 
   if (!cart) {
@@ -71,7 +165,8 @@ export const addToCartService = async (
   } else {
     cart.items.push({
       product: productId as any,
-      variant,
+      variantId,
+      optionId,
       quantity,
       price,
       mrp,

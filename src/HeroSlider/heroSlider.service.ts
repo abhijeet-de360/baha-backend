@@ -172,6 +172,16 @@ export const deleteHeroSliderService = async (id: string) => {
     throw new Error("Hero slider not found");
   }
 
+  const desktopFileId =
+    (deletedHeroSlider as any).imageFileId ||
+    (deletedHeroSlider as any).desktopImageFileId;
+  if (desktopFileId) {
+    await deletefromBunny(desktopFileId, "hero").catch(() => {});
+  }
+  if (deletedHeroSlider.mobileImageFileId) {
+    await deletefromBunny(deletedHeroSlider.mobileImageFileId, "hero").catch(() => {});
+  }
+
   return deletedHeroSlider;
 };
 

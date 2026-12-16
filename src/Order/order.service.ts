@@ -130,6 +130,8 @@ export const placeOrderService = async (
     items: cart.items.map((item: any) => ({
       product: item.product,
       quantity: item.quantity,
+      variantId: item.variantId,
+      optionId: item.optionId,
     })),
     subtotal,
     deliveryFee: deliveryFee + codFee,
@@ -205,7 +207,14 @@ export const verifyRazorpayPaymentService = async (
 
 export const getMyOrdersService = async (userId: string) => {
   return await OrderModel.find({ user: userId })
-    .populate("items.product", "name slug variants")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
     .sort({ createdAt: -1 })
     .lean();
 };
@@ -216,20 +225,167 @@ export const getOrderByIdService = async (userId: string, orderId: string) => {
     ? { _id: orderId, user: userId }
     : { orderNumber: orderId, user: userId };
   const order = await OrderModel.findOne(query)
-    .populate("items.product", "name slug variants")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
     .lean();
   if (!order) {
     throw new Error("Order not found");
   }
+  if (Array.isArray((order as any).items)) {
+    (order as any).items = (order as any).items.map((item: any) => {
+      const p = item?.product;
+      if (p && Array.isArray(p.variants) && p.variants.length > 0) {
+        const matchedVariant =
+          p.variants.find(
+            (v: any) => item.variantId && String(v._id) === String(item.variantId)
+          ) || p.variants[0];
+        if (matchedVariant && Array.isArray(matchedVariant.options)) {
+          const matchedOption =
+            matchedVariant.options.find(
+              (opt: any) => item.optionId && String(opt._id) === String(item.optionId)
+            ) || matchedVariant.options[0];
+          return {
+            ...item,
+            product: {
+              ...p,
+              variants: [
+                {
+                  ...matchedVariant,
+                  options: matchedOption ? [matchedOption] : [],
+                },
+              ],
+            },
+          };
+        }
+        return {
+          ...item,
+          product: {
+            ...p,
+            variants: matchedVariant ? [matchedVariant] : [],
+          },
+        };
+      }
+      return item;
+    });
+  }
   return order;
 };
 
-export const getAllOrdersAdminService = async () => {
-  return await OrderModel.find()
+export const getAllOrdersAdminService = async (limit = 20, offset = 0) => {
+  const orders = await OrderModel.find()
     .populate("user", "name email phone")
-    .populate("items.product", "name slug variants")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
     .sort({ createdAt: -1 })
+    .skip(offset)
+    .limit(limit)
     .lean();
+
+  const [agg] = await OrderModel.aggregate([
+    {
+      $group: {
+        _id: null,
+        totalOrders: { $sum: 1 },
+        totalRevenue: {
+          $sum: {
+            $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$totalAmount", 0],
+          },
+        },
+        activeOrders: {
+          $sum: {
+            $cond: [
+              { $in: ["$orderStatus", ["pending", "processing", "shipped"]] },
+              1,
+              0,
+            ],
+          },
+        },
+        deliveredOrders: {
+          $sum: {
+            $cond: [{ $eq: ["$orderStatus", "delivered"] }, 1, 0],
+          },
+        },
+      },
+    },
+  ]);
+
+  const metrics = {
+    totalRevenue: Number(agg?.totalRevenue ?? 0),
+    totalOrders: Number(agg?.totalOrders ?? 0),
+    activeOrders: Number(agg?.activeOrders ?? 0),
+    deliveredOrders: Number(agg?.deliveredOrders ?? 0),
+  };
+
+  return { orders, metrics };
+};
+
+export const getOrderByIdAdminService = async (orderId: string) => {
+  const isObjectId = /^[a-fA-F0-9]{24}$/.test(orderId);
+  const query = isObjectId ? { _id: orderId } : { orderNumber: orderId };
+  const order = await OrderModel.findOne(query)
+    .populate("user", "name email phone image")
+    .populate({
+      path: "items.product",
+      select: "name slug variants",
+      populate: [
+        { path: "variants.color", select: "name hexCode" },
+        { path: "variants.options.size", select: "name" },
+      ],
+    })
+    .lean();
+  if (!order) {
+    throw new Error("Order not found");
+  }
+  if (Array.isArray((order as any).items)) {
+    (order as any).items = (order as any).items.map((item: any) => {
+      const p = item?.product;
+      if (p && Array.isArray(p.variants) && p.variants.length > 0) {
+        const matchedVariant =
+          p.variants.find(
+            (v: any) => item.variantId && String(v._id) === String(item.variantId)
+          ) || p.variants[0];
+        if (matchedVariant && Array.isArray(matchedVariant.options)) {
+          const matchedOption =
+            matchedVariant.options.find(
+              (opt: any) => item.optionId && String(opt._id) === String(item.optionId)
+            ) || matchedVariant.options[0];
+          return {
+            ...item,
+            product: {
+              ...p,
+              variants: [
+                {
+                  ...matchedVariant,
+                  options: matchedOption ? [matchedOption] : [],
+                },
+              ],
+            },
+          };
+        }
+        return {
+          ...item,
+          product: {
+            ...p,
+            variants: matchedVariant ? [matchedVariant] : [],
+          },
+        };
+      }
+      return item;
+    });
+  }
+  return order;
 };
 
 export const updateOrderStatusAdminService = async (
