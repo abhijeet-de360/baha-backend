@@ -356,6 +356,7 @@ export const getProductBySlugService = async (slug: string) => {
     .populate("subCategory", "name slug")
     .populate("variants.color", "name hexCode")
     .populate("variants.options.size", "name")
+    .populate({ path: "sizeChart", populate: { path: "rows.size", select: "name" } })
     .populate("relatedProducts", "name slug variants category subCategory")
     .lean();
 
